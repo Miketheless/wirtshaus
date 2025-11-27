@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Table {
+  id           String        @id
+  name         String
+  capacity     Int
+  area         String
+  isActive     Boolean       @default(true)
+  reservations Reservation[]
+
+  @@map("tables")
+  @@index([isActive])
+  @@unique([name])
+}
+
+model Reservation {
+  id          String   @id @default(cuid())
+  tableId     String
+  table       Table    @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  firstName   String
+  lastName    String
+  phone       String
+  email       String
+  personCount Int
+  startTime   DateTime
+  endTime     DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("reservations")
+  @@index([tableId, startTime])
+}
