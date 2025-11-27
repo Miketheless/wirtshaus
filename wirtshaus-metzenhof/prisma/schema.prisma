@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Table {
+  id           Int           @id @default(autoincrement())
+  name         String        @unique
+  capacity     Int
+  area         String
+  isActive     Boolean       @default(true)
+  reservations Reservation[]
+
+  @@index([isActive])
+}
+
+model Reservation {
+  id          Int       @id @default(autoincrement())
+  tableId     Int
+  table       Table     @relation(fields: [tableId], references: [id])
+  firstName   String
+  lastName    String
+  phone       String
+  email       String
+  personCount Int
+  startTime   DateTime
+  endTime     DateTime
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([tableId, startTime])
+  @@index([startTime])
+}
+
+model AdminUser {
+  id       Int             @id @default(autoincrement())
+  username String          @unique
+  password String
+  sessions AdminSession[]
+}
+
+model AdminSession {
+  id          Int        @id @default(autoincrement())
+  token       String     @unique
+  adminUserId Int
+  adminUser   AdminUser  @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  createdAt   DateTime   @default(now())
+  expiresAt   DateTime
+
+  @@index([token])
+}
